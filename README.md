@@ -4,6 +4,8 @@ A self-hosted cybersecurity intelligence reader built with FastAPI, React/TypeSc
 PostgreSQL and durable background jobs. This is a tested development build.
 Setup is in [setup.md](setup.md).
 
+![homepage.png](./images/homepage.png)
+
 ## Start locally on Windows
 
 Requires **Python 3.12** and **Node.js 24** (Node **20.19+** usually still builds; set `LANTERN_NODE` to a newer `bin` directory when needed). The script bootstraps `.local/tools`, pinned dependencies, and embedded PostgreSQL on first run.
