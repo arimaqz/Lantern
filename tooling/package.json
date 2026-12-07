@@ -1,0 +1,1 @@
+{"name":"lantern-local-postgres","private":true,"version":"0.1.0","description":"Optional Windows development tooling; production uses Docker","dependencies":{"@embedded-postgres/windows-x64":"18.4.0-beta.17"}}

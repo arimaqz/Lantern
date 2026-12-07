@@ -1,0 +1,40 @@
+{
+  "title": "CISA Catalog of Known Exploited Vulnerabilities",
+  "catalogVersion": "2026.03.14",
+  "dateReleased": "2026-03-14T12:00:00Z",
+  "count": 3,
+  "vulnerabilities": [
+    {
+      "cveID": "CVE-2012-0001",
+      "vendorProject": "Example",
+      "product": "ExampleOS",
+      "vulnerabilityName": "ExampleOS buffer overflow",
+      "dateAdded": "2026-03-14",
+      "shortDescription": "ExampleOS contains a buffer overflow that allows code execution.",
+      "requiredAction": "Apply mitigations per vendor instructions.",
+      "dueDate": "2026-04-15",
+      "knownRansomwareCampaignUse": "Unknown"
+    },
+    {
+      "cveID": "CVE-2024-1234",
+      "vendorProject": "Vendor",
+      "product": "Product",
+      "vulnerabilityName": "Vendor Product RCE",
+      "dateAdded": "2026-03-10",
+      "shortDescription": "Vendor Product contains a remote code execution vulnerability.",
+      "requiredAction": "Apply updates.",
+      "dueDate": "2026-03-25",
+      "knownRansomwareCampaignUse": "Known"
+    },
+    {
+      "cveID": "CVE-2026-9999",
+      "vendorProject": "Synthetic",
+      "product": "Fixture",
+      "vulnerabilityName": "Synthetic fixture",
+      "dateAdded": "2026-03-01",
+      "shortDescription": "Synthetic KEV-only record for tests.",
+      "requiredAction": "Track vendor guidance.",
+      "dueDate": "2026-06-01"
+    }
+  ]
+}

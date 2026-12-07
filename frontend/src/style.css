@@ -1,0 +1,479 @@
+@import "tailwindcss";
+@source "./";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="obsidian"], [data-theme="obsidian"] *, [data-theme="carbon"], [data-theme="carbon"] *, [data-theme="pine"], [data-theme="pine"] *, [data-theme="slate"], [data-theme="slate"] *, [data-theme="dusk"], [data-theme="dusk"] *));
+
+@theme {
+  --font-sans:
+    "Inter Variable", "Vazirmatn Variable", "Segoe UI", Arial, sans-serif;
+  --font-persian:
+    "Vazirmatn Variable", "Inter Variable", Tahoma, sans-serif;
+  --font-mono:
+    "Geist Mono Variable", ui-monospace, Consolas, monospace;
+  --text-article: 1.0625rem;
+  --text-article--line-height: 1.7;
+  --color-page: #eff4f8;
+  --color-panel: #ffffff;
+  --color-raised: #e6eef8;
+  --color-line: #c6d3e2;
+  --color-ink: #172d43;
+  --color-muted: #50667f;
+  --color-accent: #225fd1;
+  --color-on-accent: #ffffff;
+  --color-nav-active: #e6eef8;
+  --color-sidebar: #f8fbfe;
+  --color-failure: #a92138;
+  --color-success: #236b4c;
+  --color-telegram: #07678f;
+  --color-telegram-soft: #e3f5fd;
+  --color-rss: #9a4b0a;
+  --color-rss-soft: #fff1df;
+  --color-x: #172d43;
+  --color-x-soft: #e8edf4;
+  --color-cve-critical: #6f0d2b;
+  --color-cve-critical-soft: #fde8ef;
+  --color-cve-high: #a92138;
+  --color-cve-high-soft: #ffe8ec;
+  --color-cve-medium: #9a4b0a;
+  --color-cve-medium-soft: #fff4e5;
+  --color-cve-low: #1e5bb8;
+  --color-cve-low-soft: #e6f0ff;
+  --color-cve-unknown: #50667f;
+  --color-cve-unknown-soft: #e6eef8;
+}
+@layer base {
+  html {
+    @apply bg-page font-sans text-base text-ink antialiased scheme-light;
+  }
+  html[data-theme="dark"] {
+    --color-page: #111318;
+    --color-sidebar: #15181e;
+    --color-panel: #1b1f27;
+    --color-raised: #242a35;
+    --color-nav-active: #223149;
+    /* #343D4B is the palette border; it is about 1.3:1 on cards.
+       #687384 stays cool gray and clears WCAG 1.4.11 (3:1 on raised surfaces). */
+    --color-line: #687384;
+    --color-ink: #edf1f7;
+    --color-muted: #a8b3c4;
+    --color-accent: #82aeff;
+    --color-on-accent: #111318;
+    --color-success: #a8c49a;
+    --color-failure: #e89a91;
+    --color-telegram: #7ec8d4;
+    --color-telegram-soft: #14343a;
+    --color-rss: #e8925a;
+    --color-rss-soft: #3a2a1c;
+    --color-x: #edf1f7;
+    --color-x-soft: #2a3140;
+    --color-cve-critical: #f0a3b8;
+    --color-cve-critical-soft: #3d222c;
+    --color-cve-high: #e07068;
+    --color-cve-high-soft: #3a221f;
+    --color-cve-medium: #e8923a;
+    --color-cve-medium-soft: #3a2a16;
+    --color-cve-low: #67d4c8;
+    --color-cve-low-soft: #16332f;
+    --color-cve-unknown: #a8b3c4;
+    --color-cve-unknown-soft: #2a3140;
+    color-scheme: dark;
+    @apply scheme-dark;
+  }
+  html[data-theme="obsidian"] {
+    --color-page: #141414;
+    --color-sidebar: #191918;
+    --color-panel: #1e1e1c;
+    --color-raised: #262623;
+    --color-nav-active: #342c20;
+    /* #3A3934 is the palette border; it is under 3:1 on these surfaces.
+       #746F66 keeps the warm gray and clears WCAG 1.4.11 for control edges. */
+    --color-line: #746f66;
+    --color-ink: #ece9e1;
+    --color-muted: #b4afa3;
+    --color-accent: #e5b567;
+    --color-on-accent: #141414;
+    --color-success: #a8c49a;
+    --color-failure: #e89a91;
+    --color-telegram: #7ec8d4;
+    --color-telegram-soft: #163238;
+    --color-rss: #e8925a;
+    --color-rss-soft: #3a2818;
+    --color-x: #ece9e1;
+    --color-x-soft: #2c2c28;
+    --color-cve-critical: #f0a3b8;
+    --color-cve-critical-soft: #3d222c;
+    --color-cve-high: #e07068;
+    --color-cve-high-soft: #3a221f;
+    --color-cve-medium: #e8923a;
+    --color-cve-medium-soft: #3a2a16;
+    --color-cve-low: #8eb4f0;
+    --color-cve-low-soft: #1c2a3d;
+    --color-cve-unknown: #b4afa3;
+    --color-cve-unknown-soft: #2a2a26;
+    color-scheme: dark;
+    @apply scheme-dark;
+  }
+  html[data-theme="parchment"] {
+    --color-page: #f4efe4;
+    --color-sidebar: #faf6ee;
+    --color-panel: #fffdf8;
+    --color-raised: #ebe3d2;
+    --color-nav-active: #f0e2c0;
+    --color-line: #7d7568;
+    /* Amber is darker here so links and the filled button clear 4.5:1 on paper. */
+    --color-ink: #2a2418;
+    --color-muted: #5c5548;
+    --color-accent: #7a4e0c;
+    --color-on-accent: #fffdf8;
+    --color-success: #1c6844;
+    --color-failure: #9a3040;
+    --color-telegram: #0c5f78;
+    --color-telegram-soft: #e4f3f6;
+    --color-rss: #8d3410;
+    --color-rss-soft: #fde8d8;
+    --color-x: #2a2418;
+    --color-x-soft: #efe6d6;
+    --color-cve-critical: #861232;
+    --color-cve-critical-soft: #fde8ee;
+    --color-cve-high: #9a2834;
+    --color-cve-high-soft: #fdecee;
+    --color-cve-medium: #a33b12;
+    --color-cve-medium-soft: #fde7d8;
+    --color-cve-low: #1a4e96;
+    --color-cve-low-soft: #e7eef8;
+    --color-cve-unknown: #5c5548;
+    --color-cve-unknown-soft: #efe6d6;
+    color-scheme: light;
+    @apply scheme-light;
+  }
+  html[data-theme="carbon"] {
+    --color-page: #121416;
+    --color-sidebar: #171a1c;
+    --color-panel: #1c2124;
+    --color-raised: #262c2f;
+    --color-nav-active: #163432;
+    --color-line: #7d8a8c;
+    --color-ink: #e7eeef;
+    --color-muted: #aeb8b8;
+    --color-accent: #7ecfc6;
+    --color-on-accent: #121416;
+    --color-success: #a8c49a;
+    --color-failure: #e89a91;
+    --color-telegram: #7ec8d4;
+    --color-telegram-soft: #163238;
+    --color-rss: #e8925a;
+    --color-rss-soft: #3a2818;
+    --color-x: #e7eeef;
+    --color-x-soft: #2a3132;
+    --color-cve-critical: #f0a3b8;
+    --color-cve-critical-soft: #3d222c;
+    --color-cve-high: #e07068;
+    --color-cve-high-soft: #3a221f;
+    --color-cve-medium: #e8923a;
+    --color-cve-medium-soft: #3a2a16;
+    --color-cve-low: #8eb4f0;
+    --color-cve-low-soft: #1c2a3d;
+    --color-cve-unknown: #aeb8b8;
+    --color-cve-unknown-soft: #2a3132;
+    color-scheme: dark;
+    @apply scheme-dark;
+  }
+  html[data-theme="snow"] {
+    --color-page: #f3f6f6;
+    --color-sidebar: #f8fbfb;
+    --color-panel: #ffffff;
+    --color-raised: #e4ecec;
+    --color-nav-active: #d5e8e6;
+    --color-line: #5f6e70;
+    --color-ink: #1a2426;
+    --color-muted: #3f4e50;
+    --color-accent: #0b5f59;
+    --color-on-accent: #f3f6f6;
+    --color-success: #1c6844;
+    --color-failure: #9a3040;
+    --color-telegram: #0c5f78;
+    --color-telegram-soft: #e4f3f6;
+    --color-rss: #8d3410;
+    --color-rss-soft: #fde8d8;
+    --color-x: #1a2426;
+    --color-x-soft: #e6eeee;
+    --color-cve-critical: #861232;
+    --color-cve-critical-soft: #fde8ee;
+    --color-cve-high: #9a2834;
+    --color-cve-high-soft: #fdecee;
+    --color-cve-medium: #a33b12;
+    --color-cve-medium-soft: #fde7d8;
+    --color-cve-low: #1a4e96;
+    --color-cve-low-soft: #e7eef8;
+    --color-cve-unknown: #3f4e50;
+    --color-cve-unknown-soft: #e6eeee;
+    color-scheme: light;
+    @apply scheme-light;
+  }
+  html[data-theme="pine"] {
+    --color-page: #121614;
+    --color-sidebar: #171c19;
+    --color-panel: #1d2420;
+    --color-raised: #27302b;
+    --color-nav-active: #3a2c22;
+    --color-line: #7e8a82;
+    --color-ink: #e7eee8;
+    --color-muted: #aeb8b0;
+    --color-accent: #e0a06a;
+    --color-on-accent: #121614;
+    --color-success: #a8c49a;
+    --color-failure: #e89a91;
+    --color-telegram: #7ec8d4;
+    --color-telegram-soft: #163238;
+    --color-rss: #e8925a;
+    --color-rss-soft: #3a2818;
+    --color-x: #e7eee8;
+    --color-x-soft: #2c332e;
+    --color-cve-critical: #f0a3b8;
+    --color-cve-critical-soft: #3d222c;
+    --color-cve-high: #e07068;
+    --color-cve-high-soft: #3a221f;
+    --color-cve-medium: #e8923a;
+    --color-cve-medium-soft: #3a2a16;
+    --color-cve-low: #67d4c8;
+    --color-cve-low-soft: #16332f;
+    --color-cve-unknown: #aeb8b0;
+    --color-cve-unknown-soft: #2c332e;
+    color-scheme: dark;
+    @apply scheme-dark;
+  }
+  html[data-theme="sage"] {
+    --color-page: #eef2ec;
+    --color-sidebar: #f7f8f4;
+    --color-panel: #fbfcf9;
+    --color-raised: #e2e8de;
+    --color-nav-active: #f0e0d2;
+    --color-line: #5f6a5c;
+    --color-ink: #1c241c;
+    --color-muted: #3e4a40;
+    --color-accent: #8a3d12;
+    --color-on-accent: #fbfcf9;
+    --color-success: #1c6844;
+    --color-failure: #9a3040;
+    --color-telegram: #0c5f78;
+    --color-telegram-soft: #e4f3f6;
+    --color-rss: #8d3410;
+    --color-rss-soft: #fde8d8;
+    --color-x: #1c241c;
+    --color-x-soft: #e6ebe2;
+    --color-cve-critical: #861232;
+    --color-cve-critical-soft: #fde8ee;
+    --color-cve-high: #9a2834;
+    --color-cve-high-soft: #fdecee;
+    --color-cve-medium: #a33b12;
+    --color-cve-medium-soft: #fde7d8;
+    --color-cve-low: #1a4e96;
+    --color-cve-low-soft: #e7eef8;
+    --color-cve-unknown: #3e4a40;
+    --color-cve-unknown-soft: #e6ebe2;
+    color-scheme: light;
+    @apply scheme-light;
+  }
+  html[data-theme="slate"] {
+    --color-page: #14171c;
+    --color-sidebar: #191d24;
+    --color-panel: #1f242c;
+    --color-raised: #292f3a;
+    --color-nav-active: #1c3324;
+    --color-line: #7d8694;
+    --color-ink: #e8edf2;
+    --color-muted: #aeb6c2;
+    --color-accent: #9dce8a;
+    --color-on-accent: #14171c;
+    --color-success: #a8c49a;
+    --color-failure: #e89a91;
+    --color-telegram: #7ec8d4;
+    --color-telegram-soft: #163238;
+    --color-rss: #e8925a;
+    --color-rss-soft: #3a2818;
+    --color-x: #e8edf2;
+    --color-x-soft: #2a3140;
+    --color-cve-critical: #f0a3b8;
+    --color-cve-critical-soft: #3d222c;
+    --color-cve-high: #e07068;
+    --color-cve-high-soft: #3a221f;
+    --color-cve-medium: #e8923a;
+    --color-cve-medium-soft: #3a2a16;
+    --color-cve-low: #8eb4f0;
+    --color-cve-low-soft: #1c2a3d;
+    --color-cve-unknown: #aeb6c2;
+    --color-cve-unknown-soft: #2a3140;
+    color-scheme: dark;
+    @apply scheme-dark;
+  }
+  html[data-theme="fog"] {
+    --color-page: #f2f4f1;
+    --color-sidebar: #f7f8f6;
+    --color-panel: #fcfcfb;
+    --color-raised: #e5e8e2;
+    --color-nav-active: #dce8dc;
+    --color-line: #5e675c;
+    --color-ink: #1c221c;
+    --color-muted: #3e483e;
+    --color-accent: #1a6430;
+    --color-on-accent: #f7f8f6;
+    --color-success: #14663a;
+    --color-failure: #9a3040;
+    --color-telegram: #0c5f78;
+    --color-telegram-soft: #e4f3f6;
+    --color-rss: #8d3410;
+    --color-rss-soft: #fde8d8;
+    --color-x: #1c221c;
+    --color-x-soft: #e6e9e3;
+    --color-cve-critical: #861232;
+    --color-cve-critical-soft: #fde8ee;
+    --color-cve-high: #9a2834;
+    --color-cve-high-soft: #fdecee;
+    --color-cve-medium: #a33b12;
+    --color-cve-medium-soft: #fde7d8;
+    --color-cve-low: #1a4e96;
+    --color-cve-low-soft: #e7eef8;
+    --color-cve-unknown: #3e483e;
+    --color-cve-unknown-soft: #e6e9e3;
+    color-scheme: light;
+    @apply scheme-light;
+  }
+  html[data-theme="dusk"] {
+    --color-page: #16141c;
+    --color-sidebar: #1c1924;
+    --color-panel: #231f2c;
+    --color-raised: #2e2938;
+    --color-nav-active: #3a2432;
+    --color-line: #8a8294;
+    --color-ink: #eee8f2;
+    --color-muted: #b6aebc;
+    --color-accent: #e4a8c0;
+    --color-on-accent: #16141c;
+    --color-success: #a8c49a;
+    --color-failure: #e89a91;
+    --color-telegram: #7ec8d4;
+    --color-telegram-soft: #163238;
+    --color-rss: #e8925a;
+    --color-rss-soft: #3a2818;
+    --color-x: #eee8f2;
+    --color-x-soft: #2c2834;
+    --color-cve-critical: #f0a3b8;
+    --color-cve-critical-soft: #3d222c;
+    --color-cve-high: #e07068;
+    --color-cve-high-soft: #3a221f;
+    --color-cve-medium: #e8923a;
+    --color-cve-medium-soft: #3a2a16;
+    --color-cve-low: #8eb4f0;
+    --color-cve-low-soft: #1c2a3d;
+    --color-cve-unknown: #b6aebc;
+    --color-cve-unknown-soft: #2c2834;
+    color-scheme: dark;
+    @apply scheme-dark;
+  }
+  html[data-theme="mist"] {
+    --color-page: #f6f3f5;
+    --color-sidebar: #fbf8fa;
+    --color-panel: #fffcfd;
+    --color-raised: #efe6eb;
+    --color-nav-active: #f3dce4;
+    --color-line: #6e646c;
+    --color-ink: #241c22;
+    --color-muted: #564850;
+    --color-accent: #8c3050;
+    --color-on-accent: #fff8fa;
+    --color-success: #1c6844;
+    --color-failure: #8e2438;
+    --color-telegram: #0c5f78;
+    --color-telegram-soft: #e4f3f6;
+    --color-rss: #8d3410;
+    --color-rss-soft: #fde8d8;
+    --color-x: #241c22;
+    --color-x-soft: #efe6eb;
+    --color-cve-critical: #861232;
+    --color-cve-critical-soft: #fde8ee;
+    --color-cve-high: #9a2834;
+    --color-cve-high-soft: #fdecee;
+    --color-cve-medium: #a33b12;
+    --color-cve-medium-soft: #fde7d8;
+    --color-cve-low: #1a4e96;
+    --color-cve-low-soft: #e7eef8;
+    --color-cve-unknown: #564850;
+    --color-cve-unknown-soft: #efe6eb;
+    color-scheme: light;
+    @apply scheme-light;
+  }
+  body {
+    @apply m-0 text-sm font-normal;
+  }
+  button,
+  a,
+  summary {
+    @apply touch-manipulation;
+  }
+  button,
+  input,
+  select,
+  textarea,
+  summary {
+    @apply text-sm font-medium;
+  }
+  button {
+    @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  a {
+    @apply text-accent underline-offset-3;
+  }
+  input,
+  select,
+  textarea {
+    @apply min-w-0 max-w-full rounded-md border border-line bg-page px-2.5 py-1.5 text-sm text-ink placeholder:text-muted;
+  }
+  input[type="checkbox"] {
+    @apply m-0 size-4 shrink-0 accent-accent;
+  }
+  label {
+    @apply grid gap-1.5 text-sm font-medium;
+  }
+  h1 {
+    @apply text-2xl font-semibold tracking-normal;
+  }
+  h2 {
+    @apply text-base font-semibold tracking-normal;
+  }
+  h3 {
+    @apply text-base leading-snug font-semibold tracking-normal;
+  }
+  p {
+    @apply my-2 leading-6;
+  }
+  small {
+    @apply text-xs leading-5 text-muted;
+  }
+  summary {
+    @apply cursor-pointer leading-6;
+  }
+  code {
+    @apply font-mono text-[0.92em] wrap-anywhere;
+  }
+  pre {
+    @apply font-mono text-sm whitespace-pre-wrap wrap-anywhere;
+  }
+  kbd {
+    @apply inline-block min-w-8 rounded-md border border-line bg-raised px-2 py-1 text-center font-mono text-xs;
+  }
+  [dir="rtl"] {
+    font-family: var(--font-persian);
+    letter-spacing: 0;
+  }
+  bdi[dir="ltr"] {
+    font-family: var(--font-sans);
+    letter-spacing: normal;
+    @apply [direction:ltr] [unicode-bidi:isolate];
+  }
+  hr {
+    @apply my-5 border-0 border-t border-line;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}

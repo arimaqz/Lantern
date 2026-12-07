@@ -1,0 +1,12 @@
+# Optional: use only after creating deploy/secrets/unsloth_key yourself.
+services:
+  api:
+    secrets: [runtime_url, unsloth_key]
+    environment:
+      LANTERN_UNSLOTH_API_KEY_FILE: /run/secrets/unsloth_key
+  ai:
+    secrets: [runtime_url, unsloth_key]
+    environment:
+      LANTERN_UNSLOTH_API_KEY_FILE: /run/secrets/unsloth_key
+secrets:
+  unsloth_key: {file: ./secrets/unsloth_key}

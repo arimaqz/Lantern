@@ -1,0 +1,95 @@
+name: lantern-social
+# CIS-oriented runtime defaults for optional social stack (host/daemon controls remain operator-owned).
+x-cis: &cis
+  init: true
+  ipc: private
+  stop_grace_period: 30s
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true, apparmor:docker-default]
+  tmpfs: ["/tmp:size=32m,noexec,nosuid"]
+  pids_limit: 128
+  cpus: 1
+  restart: unless-stopped
+  logging: {driver: json-file, options: {max-size: 5m, max-file: "2"}}
+x-lantern-user: &lantern_user
+  <<: *cis
+  user: "10001:10001"
+  mem_limit: 256m
+services:
+  rsshub:
+    <<: *cis
+    image: diygod/rsshub@sha256:f4d19e325a46cc46eae45baf70d09899fe27132e10da152c217fa466a28857ec
+    platform: linux/amd64
+    mem_limit: 768m
+    entrypoint: [/bin/sh, -c]
+    command: ['export TWITTER_AUTH_TOKEN="$$(cat /run/secrets/twitter_auth_token)"; exec node dist/index.mjs']
+    environment:
+      NODE_ENV: production
+      PORT: "1200"
+      CACHE_TYPE: memory
+      CACHE_EXPIRE: "900"
+      REQUEST_TIMEOUT: "25000"
+      REQUEST_RETRY: "0"
+      PROXY_URI: http://egress:3128
+      ALLOW_ORIGIN: http://127.0.0.1:8080
+      DISALLOW_ROBOT: "true"
+      DEBUG_INFO: "false"
+      LOGGER_LEVEL: error
+      NO_LOGFILES: "true"
+    logging: {driver: none}
+    secrets: [twitter_auth_token]
+    networks: [internal]
+    depends_on: [egress]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:1200/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+  egress:
+    <<: *lantern_user
+    build: {context: .., dockerfile: deploy/docker/social.Dockerfile}
+    image: lantern-social-relay:0.1
+    environment: {SOCIAL_MODE: proxy}
+    networks: [internal, outbound]
+    healthcheck:
+      test:
+        [
+          CMD,
+          python,
+          -c,
+          "import os, socket; socket.create_connection(('127.0.0.1', 3128 if os.getenv('SOCIAL_MODE')=='proxy' else 8000), 2).close()",
+        ]
+      interval: 20s
+      timeout: 3s
+      retries: 3
+  social-gateway:
+    <<: *lantern_user
+    image: lantern-social-relay:0.1
+    pull_policy: never
+    ports: ["127.0.0.1:${LANTERN_SOCIAL_GATEWAY_PORT:-1200}:8000"]
+    secrets: [gateway_key, twitter_auth_token]
+    networks: [internal, ingress]
+    depends_on:
+      rsshub: {condition: service_healthy}
+      egress: {condition: service_healthy}
+    environment: {SOCIAL_MODE: gateway}
+    healthcheck:
+      test:
+        [
+          CMD,
+          python,
+          -c,
+          "import socket; socket.create_connection(('127.0.0.1', 8000), 2).close()",
+        ]
+      interval: 20s
+      timeout: 3s
+      retries: 3
+networks:
+  internal: {internal: true}
+  outbound: {}
+  ingress: {}
+secrets:
+  gateway_key: {file: "${LANTERN_SOCIAL_DIR:-../.local/social}/gateway_key"}
+  twitter_auth_token: {file: "${LANTERN_SOCIAL_DIR:-../.local/social}/twitter_auth_token"}

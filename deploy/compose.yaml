@@ -1,0 +1,188 @@
+name: lantern
+# CIS Docker Benchmark v1.9.0-oriented defaults (Compose runtime; not host/daemon certification).
+x-cis: &cis
+  init: true
+  ipc: private
+  stop_grace_period: 30s
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true, apparmor:docker-default]
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+x-runtime: &runtime
+  <<: *cis
+  build:
+    context: ..
+    dockerfile: deploy/docker/backend.Dockerfile
+  image: lantern-backend:0.1.0
+  user: "10001:10001"
+  tmpfs: [/tmp:size=300m,noexec,nosuid]
+  mem_limit: 512m
+  cpus: 1
+  restart: unless-stopped
+  environment: &environment
+    LANTERN_DATABASE_URL_FILE: /run/secrets/runtime_url
+    LANTERN_ORIGIN: http://127.0.0.1:8080
+    LANTERN_AI_PROVIDER: ${LANTERN_AI_PROVIDER:-disabled}
+    LANTERN_AI_URL: ${LANTERN_AI_URL:-http://host.docker.internal:11434}
+    LANTERN_AI_MODEL: ${LANTERN_AI_MODEL:-}
+    LANTERN_OLLAMA_URL: ${LANTERN_OLLAMA_URL:-http://host.docker.internal:11434}
+    LANTERN_LMSTUDIO_URL: ${LANTERN_LMSTUDIO_URL:-http://host.docker.internal:1234}
+    LANTERN_UNSLOTH_URL: ${LANTERN_UNSLOTH_URL:-http://host.docker.internal:8888}
+    LANTERN_UNSLOTH_TOOLS_DISABLED: ${LANTERN_UNSLOTH_TOOLS_DISABLED:-0}
+  secrets: [runtime_url]
+  networks: [app, data]
+  depends_on:
+    db: {condition: service_healthy}
+x-worker: &worker
+  <<: *runtime
+  healthcheck:
+    test: [CMD, python, -c, "from pathlib import Path; import time; assert time.time() - Path('/tmp/lantern-worker.heartbeat').stat().st_mtime < 600"]
+    interval: 15s
+    timeout: 5s
+    retries: 3
+    start_period: 30s
+services:
+  db:
+    <<: *cis
+    image: postgres:18.4-alpine@sha256:b6a16ed0eb96e2c362811f7eeb951eac8b459e7b40be4149ea5444aa7c65569b
+    user: "70:70"
+    environment:
+      POSTGRES_USER: lantern_owner
+      POSTGRES_DB: lantern
+      POSTGRES_PASSWORD_FILE: /run/secrets/owner_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [owner_password, runtime_password]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/init-roles.sh:/docker-entrypoint-initdb.d/init-roles.sh:ro
+    tmpfs: [/tmp:size=32m,noexec,nosuid, /var/run/postgresql:uid=70,gid=70,size=8m]
+    networks: [data]
+    shm_size: 128m
+    mem_limit: 512m
+    cpus: 1
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U lantern_owner -d lantern"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *runtime
+    restart: "no"
+    profiles: [tools]
+    environment:
+      <<: *environment
+      LANTERN_DATABASE_URL_FILE: /run/secrets/owner_url
+    secrets: [owner_url]
+    command: [sh, -c, "alembic -c backend/alembic.ini upgrade head && python scripts/grant_runtime.py"]
+  bootstrap:
+    <<: *runtime
+    restart: "no"
+    profiles: [tools]
+    secrets: [runtime_url, admin_password]
+    command:
+      [
+        python,
+        -m,
+        lantern.cli,
+        create-admin,
+        --username,
+        admin,
+        --password-file,
+        /run/secrets/admin_password,
+      ]
+  restore:
+    <<: *runtime
+    restart: "no"
+    profiles: [tools]
+    environment:
+      <<: *environment
+      LANTERN_MAINTENANCE_DATABASE_URL_FILE: /run/secrets/owner_url
+    secrets: [runtime_url, owner_url]
+    entrypoint: [python, -m, lantern.cli]
+  api:
+    <<: *runtime
+    environment:
+      <<: *environment
+      FORWARDED_ALLOW_IPS: "172.30.249.2"
+      LANTERN_TEST_MODE: ${LANTERN_TEST_MODE:-}
+    networks: [app, data, model]
+    extra_hosts: [host.docker.internal:host-gateway]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  scheduler:
+    <<: *worker
+    command: [python, -m, lantern.jobs.worker, scheduler]
+  ingest:
+    <<: *worker
+    networks: [fetch, data]
+    command: [python, -m, lantern.jobs.worker, poll]
+  source-checks:
+    <<: *worker
+    networks: [fetch, data]
+    command: [python, -m, lantern.jobs.worker, source-checks]
+  briefing:
+    <<: *worker
+    networks: [data]
+    command: [python, -m, lantern.jobs.worker, briefing]
+  catalog:
+    <<: *worker
+    networks: [fetch, data]
+    command: [python, -m, lantern.jobs.worker, catalog]
+  ai:
+    <<: *worker
+    networks: [model, data]
+    extra_hosts: [host.docker.internal:host-gateway]
+    command: [python, -m, lantern.jobs.worker, summary]
+    mem_limit: 768m
+  x-auth:
+    <<: *worker
+    networks: [fetch, data]
+    command: [python, -m, lantern.jobs.x_credentials]
+  proxy:
+    <<: *cis
+    build: {context: .., dockerfile: deploy/docker/frontend.Dockerfile}
+    image: lantern-frontend:0.1.0
+    user: "101:101"
+    ports: [127.0.0.1:8080:8080]
+    tmpfs:
+      [
+        /tmp:size=32m,noexec,nosuid,
+        /var/cache/nginx:uid=101,gid=101,size=16m,
+        /var/run:uid=101,gid=101,size=4m,
+      ]
+    networks:
+      app:
+        ipv4_address: 172.30.249.2
+    depends_on: {api: {condition: service_healthy}}
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+networks:
+  app:
+    internal: true
+    ipam:
+      config: [{subnet: 172.30.249.0/24}]
+  data: {internal: true}
+  fetch: {}
+  model: {}
+volumes:
+  pgdata: {}
+secrets:
+  owner_password: {file: ./secrets/owner_password}
+  runtime_password: {file: ./secrets/runtime_password}
+  owner_url: {file: ./secrets/owner_url}
+  runtime_url: {file: ./secrets/runtime_url}
+  admin_password: {file: ./secrets/admin_password}

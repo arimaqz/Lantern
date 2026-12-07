@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"
+      xmlns:media="http://search.yahoo.com/mrss/"
+      xmlns="http://www.w3.org/2005/Atom">
+  <title>Fixture Security Channel</title>
+  <link rel="alternate" href="https://www.youtube.com/channel/UC0123456789abcdefghijkl"/>
+  <entry>
+    <id>yt:video:abcd1234efg</id>
+    <yt:videoId>abcd1234efg</yt:videoId>
+    <yt:channelId>UC0123456789abcdefghijkl</yt:channelId>
+    <title>Patch Tuesday overview</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=abcd1234efg"/>
+    <published>2026-11-10T12:00:00+00:00</published>
+    <updated>2026-11-11T08:00:00+00:00</updated>
+    <media:group>
+      <media:description>Description with CVE-2026-00001 mention.</media:description>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:zyxw9876stu</id>
+    <yt:videoId>zyxw9876stu</yt:videoId>
+    <yt:channelId>UC0123456789abcdefghijkl</yt:channelId>
+    <title>Title only upload</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=zyxw9876stu"/>
+    <published>2026-11-09T09:00:00+00:00</published>
+    <updated>2026-11-09T09:00:00+00:00</updated>
+  </entry>
+</feed>

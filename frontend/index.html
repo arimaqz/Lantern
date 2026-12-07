@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#111318"/>
+    <script>
+      try {
+        var colors = {dark:"#111318", light:"#eff4f8", obsidian:"#141414", parchment:"#f4efe4", carbon:"#121416", snow:"#f3f6f6", pine:"#121614", sage:"#eef2ec", slate:"#14171c", fog:"#f2f4f1", dusk:"#16141c", mist:"#f6f3f5"};
+        var theme = localStorage.getItem("lantern-theme");
+        if (!colors[theme]) theme = "dark";
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", colors[theme]);
+      } catch (e) {}
+    </script><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><title>Lantern — Intelligence reader</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+
